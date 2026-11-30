@@ -37,16 +37,10 @@ public final class RailWorkerMode {
 		return hasWallsOnly(mode) || hasWallsCeiling(mode);
 	}
 
-	public static boolean hasShape(int mode) {
-		return (mode & SHAPE) != 0;
-	}
-
 	/** Drops Walls + Ceiling whenever Walls Only is also set, so the two stay mutually exclusive. */
 	public static int sanitize(int mode) {
-		if (hasShape(mode)) {
-			return SHAPE;
-		}
-		return hasWallsOnly(mode) ? mode & ~WALLS_CEILING : mode;
+		final int known = mode & (BRIDGE | TUNNEL | WALLS_ONLY | WALLS_CEILING | SHAPE);
+		return hasWallsOnly(known) ? known & ~WALLS_CEILING : known;
 	}
 
 

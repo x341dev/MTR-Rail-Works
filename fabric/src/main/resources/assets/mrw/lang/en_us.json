@@ -69,6 +69,9 @@
   "gui.mrw.shape_designer_rotate_reset": "Reset",
   "gui.mrw.shape_designer_rotate_select": "Select a block first",
   "gui.mrw.shape_designer_rotate_none": "No such orientation for this block",
+  "gui.mrw.shape_designer_air": "Air",
+  "command.mrw.debug_on": "MRW debug logging enabled",
+  "command.mrw.debug_off": "MRW debug logging disabled",
   "gui.mrw.shape_designer_move_x_minus": "Move X-",
   "gui.mrw.shape_designer_move_x_plus": "Move X+",
   "gui.mrw.shape_designer_move_y_minus": "Move Y-",
@@ -79,5 +82,10 @@
   "command.mrw.worldedit_empty": "The clipboard has no usable blocks",
   "command.mrw.worldedit_error": "Could not read the WorldEdit clipboard (see the log)",
   "command.mrw.worldedit_success": "Shape imported from WorldEdit: %s blocks, %s palette entries, %s skipped",
-  "block.mrw.shape_designer": "Shape Designer"
+  "item.mrw.shape_creator": "Shape Creator",
+  "tooltip.mrw.shape_creator_loaded": "Shape profile loaded (9x9)",
+  "tooltip.mrw.shape_creator_empty": "No shape profile yet",
+  "tooltip.mrw.shape_creator_hint_design": "%s + use in the air to design the shape",
+  "tooltip.mrw.shape_creator_missing": "The Shape Creator has no profile: design one first",
+  "command.mrw.worldedit_hold_shape_creator": "Hold a Shape Creator in your main hand"
 }
