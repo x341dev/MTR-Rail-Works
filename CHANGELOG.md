@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.0-beta.3](https://github.com/x341dev/MTR-Rail-Works/compare/v0.3.0-beta.2...v0.3.0-beta.3) (2026-11-30)
+
+
+### Features
+
+* add Shape Creator item and integrate shape design functionality ([9d45f8a](https://github.com/x341dev/MTR-Rail-Works/commit/9d45f8a0902c59d58c12901c329515d0041d1196))
+* introduce ShapeBatch for managing carved positions in shape application ([e829605](https://github.com/x341dev/MTR-Rail-Works/commit/e829605c321083aff616414ed4c50e8eda832b61))
+
+
+### Bug Fixes
+
+* update tooltips for rail worker and shape creator for clarity ([05caeb5](https://github.com/x341dev/MTR-Rail-Works/commit/05caeb5d76053cbd8fa81b86518692466f98f404))
+
 ## [0.3.0-beta.2](https://github.com/x341dev/MTR-Rail-Works/compare/v0.3.0-beta.1...v0.3.0-beta.2) (2026-11-27)
 
 
