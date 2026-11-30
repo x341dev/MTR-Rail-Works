@@ -3,12 +3,12 @@ package dev.x341.mrw.mod.item;
 import dev.x341.mrw.mod.client.RailWorkerClientHelper;
 import dev.x341.mrw.mod.client.ShapeDesignerClientHelper;
 import dev.x341.mrw.mod.data.ShapeProfile;
-import org.jetbrains.annotations.Nullable;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectObjectImmutablePair;
 import org.mtr.mapping.holder.*;
 import org.mtr.mapping.mapper.TextHelper;
 
+import javax.annotation.Nullable;
 import java.util.List;
 
 public class ItemShapeCreator extends ItemRailPairBase {
@@ -40,7 +40,8 @@ public class ItemShapeCreator extends ItemRailPairBase {
         }
         tooltip.add(TextHelper.translatable(ShapeProfile.isPresent(tag) ? "tooltip.mrw.shape_creator_loaded" : "tooltip.mrw.shape_creator_empty").formatted(ShapeProfile.isPresent(tag) ? TextFormatting.GOLD : TextFormatting.GRAY));
         tooltip.add(TextHelper.translatable("tooltip.mrw.shape_creator_hint_design", org.mtr.mod.InitClient.getShiftText()).formatted(TextFormatting.GRAY).formatted(TextFormatting.ITALIC));
-        tooltip.add(TextHelper.translatable("tooltip.mrw.rail_worker_hint_force_pair2").formatted(TextFormatting.GRAY).formatted(TextFormatting.ITALIC));
+        tooltip.add(TextHelper.translatable("tooltip.mrw.rail_pair_hint_click").formatted(TextFormatting.GRAY).formatted(TextFormatting.ITALIC));
+        tooltip.add(TextHelper.translatable("tooltip.mrw.rail_pair_hint_build").formatted(TextFormatting.GRAY).formatted(TextFormatting.ITALIC));
     }
 
     @Override

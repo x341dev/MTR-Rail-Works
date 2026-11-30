@@ -37,7 +37,7 @@ public class ItemRailWorker extends ItemRailPairBase {
 		}
 		if (world.isClient()) {
 			resetClickState(playerEntity.getStackInHand(hand).getOrCreateTag());
-            RailWorkerClientHelper.openConfigScreen(playerEntity.getStackInHand(hand));
+			RailWorkerClientHelper.openConfigScreen(playerEntity.getStackInHand(hand));
 		}
 	}
 
@@ -63,7 +63,8 @@ public class ItemRailWorker extends ItemRailPairBase {
 		).getString()).formatted(TextFormatting.GRAY));
 		tooltip.add(TextHelper.translatable("tooltip.mrw.rail_worker_size", getWidth(tag), getHeight(tag)).formatted(TextFormatting.GRAY));
 		tooltip.add(TextHelper.translatable("tooltip.mrw.rail_worker_hint_save").formatted(TextFormatting.GRAY).formatted(TextFormatting.ITALIC));
-		tooltip.add(TextHelper.translatable("tooltip.mrw.rail_worker_hint_force_pair2").formatted(TextFormatting.GRAY).formatted(TextFormatting.ITALIC));
+		tooltip.add(TextHelper.translatable("tooltip.mrw.rail_pair_hint_click").formatted(TextFormatting.GRAY).formatted(TextFormatting.ITALIC));
+		tooltip.add(TextHelper.translatable("tooltip.mrw.rail_pair_hint_build").formatted(TextFormatting.GRAY).formatted(TextFormatting.ITALIC));
 		tooltip.add(TextHelper.translatable("tooltip.mrw.rail_worker_hint_scroll").formatted(TextFormatting.GRAY).formatted(TextFormatting.ITALIC));
 		tooltip.add(TextHelper.translatable("tooltip.mrw.rail_worker_hint_configure", org.mtr.mod.InitClient.getShiftText()).formatted(TextFormatting.GRAY).formatted(TextFormatting.ITALIC));
 	}
@@ -115,5 +116,4 @@ public class ItemRailWorker extends ItemRailPairBase {
 	public static BlockState getWallState(CompoundTag tag) {
 		return tag.contains(TAG_WALL_BLOCK) ? Block.getStateFromRawId(tag.getInt(TAG_WALL_BLOCK)) : null;
 	}
-
 }

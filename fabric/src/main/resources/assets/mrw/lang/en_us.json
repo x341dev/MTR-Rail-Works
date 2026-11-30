@@ -33,9 +33,7 @@
   "tooltip.mrw.rail_worker_size": "Width: %s, Height: %s",
   "tooltip.mrw.rail_worker_pair1": "Pair 1: %s",
   "tooltip.mrw.rail_worker_pair2": "Pair 2: %s",
-  "tooltip.mrw.rail_worker_pair2_forced": "Pair 2 start forced to %s",
   "tooltip.mrw.rail_worker_hint_save": "Sneak-click a block to save it",
-  "tooltip.mrw.rail_worker_hint_force_pair2": "Sneak-click a node to force it as pair 2's start",
   "tooltip.mrw.rail_worker_hint_scroll": "Ctrl+scroll to switch floor/wall",
   "tooltip.mrw.rail_worker_hint_configure": "Hold %s and use in the air to configure",
   "tooltip.mrw.rail_worker_target_floor": "Floor",
@@ -87,5 +85,7 @@
   "tooltip.mrw.shape_creator_empty": "No shape profile yet",
   "tooltip.mrw.shape_creator_hint_design": "%s + use in the air to design the shape",
   "tooltip.mrw.shape_creator_missing": "The Shape Creator has no profile: design one first",
-  "command.mrw.worldedit_hold_shape_creator": "Hold a Shape Creator in your main hand"
+  "command.mrw.worldedit_hold_shape_creator": "Hold a Shape Creator in your main hand",
+  "tooltip.mrw.rail_pair_hint_click": "Click a node to select; a second node starts the second pair",
+  "tooltip.mrw.rail_pair_hint_build": "Sneak-click the end node to build only the first pair"
 }
