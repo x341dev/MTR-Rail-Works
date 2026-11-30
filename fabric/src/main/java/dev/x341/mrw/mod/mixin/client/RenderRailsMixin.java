@@ -1,6 +1,6 @@
 package dev.x341.mrw.mod.mixin.client;
 
-import dev.x341.mrw.mod.item.ItemRailWorker;
+import dev.x341.mrw.mod.item.ItemRailPairBase;
 import org.mtr.mapping.holder.ClientPlayerEntity;
 import org.mtr.mapping.holder.ItemStack;
 import org.mtr.mod.render.RenderRails;
@@ -20,6 +20,6 @@ public abstract class RenderRailsMixin {
     }
 
     private static boolean isRailWorker(ItemStack stack) {
-        return !stack.isEmpty() && stack.getItem().data instanceof ItemRailWorker;
+        return !stack.isEmpty() && stack.getItem().data instanceof ItemRailPairBase;
     }
 }

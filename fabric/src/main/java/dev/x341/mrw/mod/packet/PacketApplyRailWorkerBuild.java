@@ -1,10 +1,12 @@
 package dev.x341.mrw.mod.packet;
 
 import dev.x341.mrw.mod.data.RailWorkerMode;
+import dev.x341.mrw.mod.data.ShapeBatch;
 import dev.x341.mrw.mod.data.ShapeBlocks;
 import dev.x341.mrw.mod.data.ShapeProfile;
 import dev.x341.mrw.mod.data.WallSide;
 import dev.x341.mrw.mod.item.ItemRailWorker;
+import dev.x341.mrw.mod.item.ItemShapeCreator;
 import org.mtr.core.tool.Vector;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import org.mtr.libraries.it.unimi.dsi.fastutil.objects.ObjectObjectImmutablePair;
@@ -87,29 +89,30 @@ public final class PacketApplyRailWorkerBuild extends PacketHandler {
 	@Override
 	public void runServer(MinecraftServer minecraftServer, ServerPlayerEntity serverPlayerEntity) {
 		final ItemStack itemStack = serverPlayerEntity.getMainHandStack();
-		if (!(itemStack.getItem().data instanceof ItemRailWorker)) {
-			return;
-		}
-
 		final CompoundTag tag = itemStack.getOrCreateTag();
-		final int mode = RailWorkerMode.sanitize(tag.getInt(ItemRailWorker.TAG_MODE));
 
-		if (RailWorkerMode.hasShape(mode)) {
+		if (itemStack.getItem().data instanceof ItemShapeCreator) {
 			final ShapeProfile profile = ShapeProfile.readTag(tag);
 			if (profile.isEmpty()) {
-				serverPlayerEntity.sendMessage(new Text(TextHelper.translatable("tooltip.mrw.rail_worker_shape_missing").data), true);
+				serverPlayerEntity.sendMessage(new Text(TextHelper.translatable("tooltip.mrw.shape_creator_missing").data), true);
 				return;
 			}
 			final BlockState[] states = new BlockState[profile.getPalette().size()];
 			for (int i = 0; i < states.length; i++) {
 				states[i] = ShapeBlocks.toState(profile.getPalette().get(i));
 			}
-			applyShapePair(serverPlayerEntity, pair1Path, pair1Start, pair1End, profile, states);
-		    if (pair2Path != null) {
-				applyShapePair(serverPlayerEntity, pair2Path, pair2Start, pair2End, profile, states);
+			final ShapeBatch shapeBatch = new ShapeBatch();
+			applyShapePair(serverPlayerEntity, pair1Path, pair1Start, pair1End, profile, states, shapeBatch);
+			if (pair2Path != null) {
+				applyShapePair(serverPlayerEntity, pair2Path, pair2Start, pair2End, profile, states, shapeBatch);
 			}
 			return;
 		}
+		if (!(itemStack.getItem().data instanceof ItemRailWorker)) {
+			return;
+		}
+
+		final int mode = RailWorkerMode.sanitize(tag.getInt(ItemRailWorker.TAG_MODE));
 
 		final boolean replace = tag.getBoolean(ItemRailWorker.TAG_REPLACE);
 		final int width = ItemRailWorker.getWidth(tag);
@@ -182,10 +185,10 @@ public final class PacketApplyRailWorkerBuild extends PacketHandler {
 		}
 	}
 
-	private static void applyShapePair(ServerPlayerEntity serverPlayerEntity, ObjectArrayList<ObjectObjectImmutablePair<BlockPos, BlockPos>> path, BlockPos pairStart, BlockPos pairEnd, ShapeProfile profile, BlockState[] states) {
+	private static void applyShapePair(ServerPlayerEntity serverPlayerEntity, ObjectArrayList<ObjectObjectImmutablePair<BlockPos, BlockPos>> path, BlockPos pairStart, BlockPos pairEnd, ShapeProfile profile, BlockState[] states, ShapeBatch shapeBatch) {
 		final World world = serverPlayerEntity.getEntityWorld();
 		for (final ObjectObjectImmutablePair<BlockPos, BlockPos> segment : path) {
-			ItemNodeModifierBase.getRail(world, segment.left(), segment.right(), serverPlayerEntity, rail -> dev.x341.mrw.mod.Init.getRailActionModule(serverPlayerEntity.getServerWorld(), module -> module.markRailForShape(rail, serverPlayerEntity, profile, states, pairStart, pairEnd)));
+			ItemNodeModifierBase.getRail(world, segment.left(), segment.right(), serverPlayerEntity, rail -> dev.x341.mrw.mod.Init.getRailActionModule(serverPlayerEntity.getServerWorld(), module -> module.markRailForShape(rail, serverPlayerEntity, profile, states, pairStart, pairEnd, shapeBatch)));
 		}
 	}
 

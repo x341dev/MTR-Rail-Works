@@ -1,7 +1,7 @@
 package dev.x341.mrw.mod.data;
 
 import dev.x341.mrw.mod.Init;
-import dev.x341.mrw.mod.item.ItemRailWorker;
+import dev.x341.mrw.mod.item.ItemShapeCreator;
 import org.mtr.mapping.holder.CompoundTag;
 import org.mtr.mapping.holder.ItemStack;
 import org.mtr.mapping.holder.ServerPlayerEntity;
@@ -28,10 +28,14 @@ public final class WorldEditShapeImporter {
     }
 
     public static int run(CommandBuilder.ContextHandler context) {
+        return run(context, true);
+    }
+
+    public static int run(CommandBuilder.ContextHandler context, boolean includeAir) {
         final ServerPlayerEntity player = context.getServerPlayer();
         final ItemStack stack = player.getMainHandStack();
-        if (!(stack.getItem().data instanceof ItemRailWorker)) {
-            context.sendFailure("command.mrw.worldedit_hold_rail_worker");
+        if (!(stack.getItem().data instanceof ItemShapeCreator)) {
+            context.sendFailure("command.mrw.worldedit_hold_shape_creator");
             return 0;
         }
 
@@ -85,7 +89,7 @@ public final class WorldEditShapeImporter {
                     final int brace = raw.indexOf('{');
                     final String id = ShapeBlocks.baseId(brace < 0 ? raw : raw.substring(0, brace));
                     final boolean air = id.endsWith("air");
-                    final String entry = air ? ShapeBlocks.AIR : ShapeBlocks.canonicalEntry(brace < 0 ? raw : raw.substring(0, brace));
+                    final String entry = air ? (includeAir ? ShapeBlocks.AIR : null) : ShapeBlocks.canonicalEntry(brace < 0 ? raw : raw.substring(0, brace));
                     if (entry == null) {
                         if (!air) {
                             skipped++;

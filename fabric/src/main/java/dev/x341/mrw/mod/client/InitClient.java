@@ -41,6 +41,8 @@ public final class InitClient {
 		// other node-clicking items store on their own stack (see ItemRailWorker)
 		REGISTRY_CLIENT.registerItemModelPredicate(Items.RAIL_WORKER, new Identifier(Init.MOD_ID, "selected"), (itemStack, clientWorld, livingEntity) -> ItemRailWorker.getTextureIndex(itemStack.getOrCreateTag()));
 
+		REGISTRY_CLIENT.registerItemModelPredicate(Items.SHAPE_CREATOR, new Identifier(Init.MOD_ID, "selected"), (itemStack, clientWorld, livingEntity) -> ItemRailWorker.getTextureIndex(itemStack.getOrCreateTag()));
+
 		REGISTRY_CLIENT.init();
 	}
 

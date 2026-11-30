@@ -1,6 +1,5 @@
 package dev.x341.mrw.mod.screen;
 
-import dev.x341.mrw.mod.blockentity.BlockEntityShapeDesigner;
 import dev.x341.mrw.mod.client.InitClient;
 import dev.x341.mrw.mod.client.ShapeDesignerIcons;
 import dev.x341.mrw.mod.data.BlockCatalog;
@@ -46,8 +45,7 @@ public class ShapeDesignerScreen extends ScreenBase {
     private static final int PANEL_HEIGHT = HEADER_HEIGHT + PADDING + 4 + 255 + PADDING;
     private static final int ERASER = -1;
 
-    private final BlockPos blockPos;
-    private final BlockEntityShapeDesigner blockEntity;
+    private final ItemStack creatorStack;
     private final ShapeProfile profile;
     private final List<String> filtered = new ArrayList<>();
 
@@ -63,14 +61,10 @@ public class ShapeDesignerScreen extends ScreenBase {
     private int lastColumn = -1;
     private int lastRow = -1;
 
-    public ShapeDesignerScreen(BlockPos blockPos, BlockEntityShapeDesigner blockEntity) {
+    public ShapeDesignerScreen(ItemStack creatorStack) {
         super("gui.mrw.shape_designer_title", PANEL_WIDTH, PANEL_HEIGHT);
-        this.blockPos = blockPos;
-        this.blockEntity = blockEntity;
-
-        final CompoundTag tag = new CompoundTag();
-        blockEntity.getProfile().writeTag(tag);
-        profile = ShapeProfile.readTag(tag);
+        this.creatorStack = creatorStack;
+        profile = ShapeProfile.readTag(creatorStack.getOrCreateTag());
     }
 
     private int gridLeft() {
@@ -230,8 +224,12 @@ public class ShapeDesignerScreen extends ScreenBase {
 
     private void saveAndClose() {
         profile.compact();
-        blockEntity.setProfile(profile);
-        InitClient.REGISTRY_CLIENT.sendPacketToServer(new PacketUpdateShapeDesigner(blockPos, profile));
+        final CompoundTag tag = creatorStack.getOrCreateTag();
+        ShapeProfile.removeTag(tag);
+        if (!profile.isEmpty()) {
+            profile.writeTag(tag);
+        }
+        InitClient.REGISTRY_CLIENT.sendPacketToServer(new PacketUpdateShapeDesigner(profile));
         onClose2();
     }
 
