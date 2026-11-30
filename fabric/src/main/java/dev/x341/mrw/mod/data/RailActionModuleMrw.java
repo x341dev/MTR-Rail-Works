@@ -57,7 +57,7 @@ public class RailActionModuleMrw {
 		railActions.add(new RailActionMrw(serverWorld, serverPlayerEntity, RailActionType.RAIL_WORKER_WALLS, rail, radius + 1, height + 1, blockState, wallSide, pairStart, pairEnd, sidesOnly, replace, waitForVanillaTunnelQueue));
 	}
 
-	public void markRailForShape(Rail rail, ServerPlayerEntity serverPlayerEntity, ShapeProfile profile, BlockState[] paletteStates, BlockPos pairStart, BlockPos pairEnd) {
-		railActions.add(new RailActionMrw(serverWorld, serverPlayerEntity, rail, profile, paletteStates, pairStart, pairEnd));
+	public void markRailForShape(Rail rail, ServerPlayerEntity serverPlayerEntity, ShapeProfile profile, BlockState[] paletteStates, BlockPos pairStart, BlockPos pairEnd, ShapeBatch shapeBatch) {
+		railActions.add(new RailActionMrw(serverWorld, serverPlayerEntity, rail, profile, paletteStates, pairStart, pairEnd, shapeBatch));
 	}
 }

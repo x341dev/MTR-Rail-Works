@@ -1,6 +1,7 @@
 package dev.x341.mrw.mod.packet;
 
 import dev.x341.mrw.mod.data.RailWorkerMode;
+import dev.x341.mrw.mod.data.ShapeBatch;
 import dev.x341.mrw.mod.data.ShapeBlocks;
 import dev.x341.mrw.mod.data.ShapeProfile;
 import dev.x341.mrw.mod.data.WallSide;
@@ -100,9 +101,10 @@ public final class PacketApplyRailWorkerBuild extends PacketHandler {
 			for (int i = 0; i < states.length; i++) {
 				states[i] = ShapeBlocks.toState(profile.getPalette().get(i));
 			}
-			applyShapePair(serverPlayerEntity, pair1Path, pair1Start, pair1End, profile, states);
+			final ShapeBatch shapeBatch = new ShapeBatch();
+			applyShapePair(serverPlayerEntity, pair1Path, pair1Start, pair1End, profile, states, shapeBatch);
 			if (pair2Path != null) {
-				applyShapePair(serverPlayerEntity, pair2Path, pair2Start, pair2End, profile, states);
+				applyShapePair(serverPlayerEntity, pair2Path, pair2Start, pair2End, profile, states, shapeBatch);
 			}
 			return;
 		}
@@ -183,10 +185,10 @@ public final class PacketApplyRailWorkerBuild extends PacketHandler {
 		}
 	}
 
-	private static void applyShapePair(ServerPlayerEntity serverPlayerEntity, ObjectArrayList<ObjectObjectImmutablePair<BlockPos, BlockPos>> path, BlockPos pairStart, BlockPos pairEnd, ShapeProfile profile, BlockState[] states) {
+	private static void applyShapePair(ServerPlayerEntity serverPlayerEntity, ObjectArrayList<ObjectObjectImmutablePair<BlockPos, BlockPos>> path, BlockPos pairStart, BlockPos pairEnd, ShapeProfile profile, BlockState[] states, ShapeBatch shapeBatch) {
 		final World world = serverPlayerEntity.getEntityWorld();
 		for (final ObjectObjectImmutablePair<BlockPos, BlockPos> segment : path) {
-			ItemNodeModifierBase.getRail(world, segment.left(), segment.right(), serverPlayerEntity, rail -> dev.x341.mrw.mod.Init.getRailActionModule(serverPlayerEntity.getServerWorld(), module -> module.markRailForShape(rail, serverPlayerEntity, profile, states, pairStart, pairEnd)));
+			ItemNodeModifierBase.getRail(world, segment.left(), segment.right(), serverPlayerEntity, rail -> dev.x341.mrw.mod.Init.getRailActionModule(serverPlayerEntity.getServerWorld(), module -> module.markRailForShape(rail, serverPlayerEntity, profile, states, pairStart, pairEnd, shapeBatch)));
 		}
 	}
 

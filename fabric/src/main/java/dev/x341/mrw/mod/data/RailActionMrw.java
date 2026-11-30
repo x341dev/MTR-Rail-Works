@@ -41,6 +41,8 @@ public class RailActionMrw {
 	private final ObjectOpenHashSet<BlockPos> blacklistedPositions = new ObjectOpenHashSet<>();
 	private ShapeProfile shapeProfile;
 	private BlockState[] shapeStates;
+	// Palette entries that are slabs without an explicit type: placed top/bottom by rail height, like MTR's bridge
+	private ShapeBatch shapeBatch;
 	private boolean[] autoSlab;
 	private BlockState[] slabTopStates;
 	private BlockState[] slabBottomStates;
@@ -63,10 +65,11 @@ public class RailActionMrw {
 		this(serverWorld, serverPlayerEntity, railActionType, rail, radius, height, state, wallSide, isRailAgainstPlayerFacing(serverPlayerEntity, rail), false, false, false);
 	}
 
-	public RailActionMrw(ServerWorld serverWorld, ServerPlayerEntity serverPlayerEntity, Rail rail, ShapeProfile profile, BlockState[] paletteStates, BlockPos pairStart, BlockPos pairEnd) {
+	public RailActionMrw(ServerWorld serverWorld, ServerPlayerEntity serverPlayerEntity, Rail rail, ShapeProfile profile, BlockState[] paletteStates, BlockPos pairStart, BlockPos pairEnd, ShapeBatch shapeBatch) {
 		this(serverWorld, serverPlayerEntity, RailActionType.RAIL_WORKER_SHAPE, rail, ShapeProfile.SIZE / 2, 0, null, WallSide.BOTH, isRailAgainstNodeOffset(pairStart, pairEnd, rail), false, false, false);
 		shapeProfile = profile;
 		shapeStates = paletteStates;
+		this.shapeBatch = shapeBatch;
 		autoSlab = new boolean[paletteStates.length];
 		slabTopStates = new BlockState[paletteStates.length];
 		slabBottomStates = new BlockState[paletteStates.length];
@@ -78,6 +81,7 @@ public class RailActionMrw {
 				autoSlab[i] = slabTopStates[i] != null && slabBottomStates[i] != null;
 			}
 		}
+		collectCarvedPositions();
 	}
 
 	/**
@@ -208,59 +212,16 @@ public class RailActionMrw {
 
 	private boolean createShape() {
 		final long startTime = System.currentTimeMillis();
-		final int half = ShapeProfile.SIZE / 2;
 		while (System.currentTimeMillis() - startTime < TICK_BUDGET_MILLIS) {
-			final Vector pos1 = rail.railMath.getPosition(distance, false);
+			final double sampleDistance = distance;
 			distance += INCREMENT;
-			final Vector pos2 = rail.railMath.getPosition(distance, false);
-			final double tangentX = pos2.x - pos1.x;
-			final double tangentZ = pos2.z - pos1.z;
-			final double tangentLength = Math.sqrt(tangentX * tangentX + tangentZ * tangentZ);
-
-			if (tangentLength > 1e-9) {
-				final double unitX = tangentX / tangentLength;
-				final double unitZ = tangentZ / tangentLength;
-				// Same perpendicular as the wall builders, so left/right keeps the same convention
-				final Vector perpendicular = new Vector(tangentX, 0, tangentZ).normalize().rotateY((float) Math.PI / 2);
-				// Travel direction as the player clicked it, for rotating directional blocks
-				final BlockRotation rotation = rotationFor(invertWallSide ? tangentX : -tangentX, invertWallSide ? tangentZ : -tangentZ);
-				final int baseY = (int) Math.floor(pos1.y + WHOLE_NUMBER_EPSILON);
-				final int minX = (int) Math.floor(pos1.x) - half - 1;
-				final int minZ = (int) Math.floor(pos1.z) - half - 1;
-
-				if (dev.x341.mrw.mod.MrwDebug.isEnabled() && distance <= 2 * INCREMENT) {
-					dev.x341.mrw.mod.Init.LOGGER.info("[MRW debug] shape: start pos=({}, {}, {}) tangent=({}, {}) invert={} rotation={}", pos1.x, pos1.y, pos1.z, tangentX, tangentZ, invertWallSide, rotation);
+			sampleShape(sampleDistance, (target, cell, rotation, upperHalf) -> {
+				if (autoSlab[cell]) {
+					placeAutoSlab(target, cell, upperHalf);
+				} else {
+					placeShape(target, rotatedState(cell, rotation));
 				}
-
-				// Same split as MTR's bridge: rail in the upper half of its block -> bottom slab one row up, otherwise top slab
-				final boolean upperHalf = pos1.y + WHOLE_NUMBER_EPSILON - baseY >= 0.5;
-				for (int blockX = minX; blockX <= minX + 2 * (half + 1); blockX++) {
-					for (int blockZ = minZ; blockZ <= minZ + 2 * (half + 1); blockZ++) {
-						final double deltaX = blockX + 0.5 - pos1.x;
-						final double deltaZ = blockZ + 0.5 - pos1.z;
-						// Only blocks whose centre is level with this rail sample, so each block lands on one column
-						if (Math.abs(deltaX * unitX + deltaZ * unitZ) > INCREMENT) {
-							continue;
-						}
-						final double offset = deltaX * perpendicular.x + deltaZ * perpendicular.z;
-						if (Math.abs(offset) >= half + 0.5) {
-							continue;
-						}
-						final int column = Math.max(0, Math.min(ShapeProfile.SIZE - 1, (int) Math.floor((invertWallSide ? -offset : offset) + half + 0.5)));
-						for (int row = 0; row < ShapeProfile.SIZE; row++) {
-							final byte cell = shapeProfile.getCell(column, row);
-							if (cell != ShapeProfile.EMPTY && cell < shapeStates.length) {
-								final BlockPos target = new BlockPos(blockX, baseY + row - ShapeProfile.RAIL_ROW, blockZ);
-								if (autoSlab[cell]) {
-									placeAutoSlab(target, cell, upperHalf);
-								} else {
-									placeShape(target, rotatedState(cell, rotation));
-								}
-							}
-						}
-					}
-				}
-			}
+			});
 
 			if (length - distance < INCREMENT) {
 				sendProgressMessage(100);
@@ -272,8 +233,79 @@ public class RailActionMrw {
 		return false;
 	}
 
+	private interface ShapeCellVisitor {
+		void visit(BlockPos target, int cell, BlockRotation rotation, boolean upperHalf);
+	}
+
+	private void collectCarvedPositions() {
+		double sampleDistance = 0;
+		while (true) {
+			sampleShape(sampleDistance, (target, cell, rotation, upperHalf) -> {
+				if (!autoSlab[cell]) {
+					final BlockState state = rotatedState(cell, rotation);
+					if (state != null && state.isAir()) {
+						shapeBatch.carved.add(target);
+					}
+				}
+			});
+			sampleDistance += INCREMENT;
+			if (length - sampleDistance < INCREMENT) {
+				break;
+			}
+		}
+	}
+
+	private void sampleShape(double sampleDistance, ShapeCellVisitor visitor) {
+		final int half = ShapeProfile.SIZE / 2;
+		final Vector pos1 = rail.railMath.getPosition(sampleDistance, false);
+		final Vector pos2 = rail.railMath.getPosition(sampleDistance + INCREMENT, false);
+		final double tangentX = pos2.x - pos1.x;
+		final double tangentZ = pos2.z - pos1.z;
+		final double tangentLength = Math.sqrt(tangentX * tangentX + tangentZ * tangentZ);
+		if (tangentLength <= 1e-9) {
+			return;
+		}
+
+		final double unitX = tangentX / tangentLength;
+		final double unitZ = tangentZ / tangentLength;
+		final Vector perpendicular = new Vector(tangentX, 0, tangentZ).normalize().rotateY((float) Math.PI / 2);
+		final BlockRotation rotation = rotationFor(invertWallSide ? tangentX : -tangentX, invertWallSide ? tangentZ : -tangentZ);
+		final int baseY = (int) Math.floor(pos1.y + WHOLE_NUMBER_EPSILON);
+		final int minX = (int) Math.floor(pos1.x) - half - 1;
+		final int minZ = (int) Math.floor(pos1.z) - half - 1;
+
+		if (dev.x341.mrw.mod.MrwDebug.isEnabled() && sampleDistance < INCREMENT) {
+			dev.x341.mrw.mod.Init.LOGGER.info("[MRW debug] shape: start pos=({}, {}, {}) tangent=({}, {}) invert={} rotation={}", pos1.x, pos1.y, pos1.z, tangentX, tangentZ, invertWallSide, rotation);
+		}
+
+		final boolean upperHalf = pos1.y + WHOLE_NUMBER_EPSILON - baseY >= 0.5;
+		for (int blockX = minX; blockX <= minX + 2 * (half + 1); blockX++) {
+			for (int blockZ = minZ; blockZ <= minZ + 2 * (half + 1); blockZ++) {
+				final double deltaX = blockX + 0.5 - pos1.x;
+				final double deltaZ = blockZ + 0.5 - pos1.z;
+				if (Math.abs(deltaX * unitX + deltaZ * unitZ) > INCREMENT) {
+					continue;
+				}
+				final double offset = deltaX * perpendicular.x + deltaZ * perpendicular.z;
+				if (Math.abs(offset) >= half + 0.5) {
+					continue;
+				}
+				final int column = Math.max(0, Math.min(ShapeProfile.SIZE - 1, (int) Math.floor((invertWallSide ? -offset : offset) + half + 0.5)));
+				for (int row = 0; row < ShapeProfile.SIZE; row++) {
+					final byte cell = shapeProfile.getCell(column, row);
+					if (cell != ShapeProfile.EMPTY && cell < shapeStates.length) {
+						visitor.visit(new BlockPos(blockX, baseY + row - ShapeProfile.RAIL_ROW, blockZ), cell, rotation, upperHalf);
+					}
+				}
+			}
+		}
+	}
+
 	private void placeShape(BlockPos blockPos, @Nullable BlockState blockState) {
 		if (blockState == null || blacklistedPositions.contains(blockPos) || !canPlace(serverWorld, blockPos)) {
+			return;
+		}
+		if (!blockState.isAir() && shapeBatch.carved.contains(blockPos)) {
 			return;
 		}
 		if (blockState.isAir() && serverWorld.getBlockState(blockPos).isAir()) {
@@ -286,7 +318,7 @@ public class RailActionMrw {
 	private void placeAutoSlab(BlockPos blockPos, int paletteIndex, boolean upperHalf) {
 		final BlockPos target = upperHalf ? new BlockPos(blockPos.getX(), blockPos.getY() + 1, blockPos.getZ()) : blockPos;
 		final BlockPos halfKey = new BlockPos(target.getX(), target.getY() * 2 + (upperHalf ? 0 : 1), target.getZ());
-		if (slabHalfPositions.contains(halfKey) || !canPlace(serverWorld, target)) {
+		if (slabHalfPositions.contains(halfKey) || shapeBatch.carved.contains(target) || !canPlace(serverWorld, target)) {
 			return;
 		}
 		serverWorld.setBlockState(target, upperHalf ? slabBottomStates[paletteIndex] : slabTopStates[paletteIndex]);
