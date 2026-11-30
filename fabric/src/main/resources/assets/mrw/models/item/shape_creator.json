@@ -1,0 +1,14 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "mrw:item/shape_creator"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "mrw:selected": 1
+      },
+      "model": "mrw:item/shape_creator_selected"
+    }
+  ]
+}
